@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RH LifeOS - Advanced Neural Assistant</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/fsxc9ny/playstore.png">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #05070a;
+      --bg-card: rgba(13, 17, 28, 0.7);
+      --border: rgba(0, 240, 255, 0.2);
+      --cyan: #00f0ff;
+      --violet: #8a2be2;
+      --green: #3df0b6;
+      --red: #ff4d4d;
+      --yellow: #ffd700;
+      --text-main: #e2e8f0;
+      --text-dim: #94a3b8;
+      --font-main: 'Inter', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --scrollbar-track: rgba(10, 14, 23, 0.8);
+      --scrollbar-thumb: linear-gradient(180deg, var(--cyan), var(--violet));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button, a, select, input, .orb-container, .pill {
+      touch-action: manipulation;
+      pointer-events: auto !important;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* ===== MODERN SMART SCROLLBAR ===== */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--cyan) var(--scrollbar-track);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+      transition: background 0.3s ease;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #ffffff, var(--cyan));
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* Thin invisible scrollbar for pills row */
+    .telemetry-pills::-webkit-scrollbar { display: none; }
+    .telemetry-pills { scrollbar-width: none; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(138, 43, 226, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. Live Device Telemetry Bar */
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(5, 7, 10, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .logo-area img { width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 10px var(--cyan); }
+    .logo-area h1 { font-size: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+    .telemetry-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.yellow { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+    .dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .back-btn {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--cyan); color: #000; }
+
+    /* Main Layout */
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      .main-container {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+      }
+      .jarvis-panel { padding: 20px 15px; }
+      .terminal-panel { height: 250px; }
+      .preview-panel { height: 400px; }
+      .telemetry-bar { flex-direction: column; align-items: flex-start; }
+      .telemetry-pills { width: 100%; justify-content: flex-start; }
+    }
+
+    /* Card Styles */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .panel-header {
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 2. Jarvis-Style Voice & Neural Orb */
+    .jarvis-panel {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      grid-row: span 2;
+      position: relative;
+    }
+
+    .orb-container {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+
+    .orb-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: all 0.5s ease;
+    }
+    .ring-1 { width: 100%; height: 100%; border-top-color: var(--cyan); border-bottom-color: var(--violet); animation: spin 4s linear infinite; }
+    .ring-2 { width: 80%; height: 80%; border-left-color: var(--green); border-right-color: var(--cyan); animation: spin 3s linear infinite reverse; }
+    .ring-3 { width: 60%; height: 60%; border-top-color: var(--red); border-bottom-color: var(--yellow); animation: spin 2s linear infinite; }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    
+    .orb-core {
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(circle, var(--cyan) 0%, rgba(138,43,226,0.8) 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 30px var(--cyan), inset 0 0 20px rgba(255,255,255,0.5);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .orb-core svg { width: 30px; height: 30px; fill: #fff; }
+    
+    .orb-container.listening .orb-core {
+      transform: scale(1.15);
+      box-shadow: 0 0 50px var(--red), inset 0 0 20px rgba(255,255,255,0.8);
+    }
+    .orb-container.listening .ring-1 { border-color: var(--red); animation-duration: 1s; }
+    .orb-container.listening .ring-2 { border-color: var(--red); animation-duration: 0.8s; }
+    .orb-container.listening .ring-3 { border-color: var(--red); animation-duration: 0.6s; }
+
+    .voice-text {
+      font-size: 14px;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      text-align: center;
+      min-height: 40px;
+      margin-bottom: 15px;
+      padding: 0 10px;
+    }
+
+    /* Voice Gender & Language Selector */
+    .voice-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .voice-controls select {
+      flex: 1;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 8px;
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    .voice-controls select option { background: #0b1120; color: #fff; }
+
+    .text-input-wrap {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .text-input-wrap input {
+      flex: 1;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: #fff;
+      font-family: var(--font-main);
+      outline: none;
+      transition: border 0.2s;
+    }
+    .text-input-wrap input:focus { border-color: var(--cyan); }
+    .text-input-wrap button {
+      background: var(--cyan);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 3. Live Execution Pipeline & Terminal */
+    .terminal-panel {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .terminal-body {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+    .terminal-line { margin-bottom: 6px; animation: fadeIn 0.3s ease; }
+    .terminal-line .time { color: var(--text-dim); margin-right: 8px; }
+    .terminal-line .intent { color: var(--violet); font-weight: 600; }
+    .terminal-line .action { color: var(--cyan); }
+    .terminal-line .success { color: var(--green); }
+    .terminal-line .error { color: var(--red); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 4. Live Screen / UI State Preview */
+    .preview-panel {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .phone-frame {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .phone-mockup {
+      width: 100%;
+      max-width: 240px;
+      height: 100%;
+      max-height: 380px;
+      border: 8px solid #1a1a1a;
+      border-radius: 30px;
+      background: #000;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0,0,0,0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .notch {
+      width: 80px;
+      height: 18px;
+      background: #1a1a1a;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      z-index: 10;
+    }
+    .screen-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .screen-content img { width: 50px; height: 50px; margin-bottom: 15px; border-radius: 12px; }
+    .screen-content h3 { font-size: 14px; margin-bottom: 5px; }
+    .screen-content p { font-size: 11px; color: var(--text-dim); }
+    .screen-status {
+      width: 100%;
+      padding: 10px;
+      background: rgba(0, 240, 255, 0.1);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      text-align: center;
+    }
+
+    /* --- NEW FEATURES --- */
+    /* Additional System Resource Monitor */
+    .resource-monitor {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .resource-item .bar {
+      width: 40px;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .resource-item .bar .fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cyan);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    /* Activity Log */
+    .activity-log {
+      width: 100%;
+      margin-top: 12px;
+      max-height: 100px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .activity-item {
+      display: flex;
+      gap: 6px;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .activity-item .time { color: var(--cyan); opacity: 0.7; min-width: 40px; }
+    .activity-item .msg { color: var(--text-main); }
+
+    /* Quick Action Buttons */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .quick-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--font-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .quick-btn:hover {
+      background: rgba(0, 240, 255, 0.1);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .quick-btn svg { width: 12px; height: 12px; fill: currentColor; }
+
+    /* Additional Terminal Panel enhancements */
+    .terminal-body::-webkit-scrollbar { width: 5px; }
+    .terminal-body::-webkit-scrollbar-thumb { background: var(--cyan); }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 600px) {
+      .jarvis-panel { padding: 15px 10px; }
+      .orb-container { width: 120px; height: 120px; }
+      .voice-controls { flex-direction: column; }
+      .text-input-wrap { flex-direction: column; }
+      .text-input-wrap button { padding: 12px; }
+      .quick-actions { gap: 6px; }
+      .quick-btn { font-size: 10px; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LIVE DEVICE TELEMETRY BAR -->
+  <header class="telemetry-bar">
+    <a href="index.html" class="logo-area">
+      <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="RH LifeOS">
+      <h1>RH LifeOS</h1>
+    </a>
+    <div class="telemetry-pills" id="telemetryPills">
+      <div class="pill"><span class="dot green" id="bridgeDot"></span> Bridge: <span id="bridgeStatus">Simulation</span></div>
+      <div class="pill"><span class="dot yellow" id="accessDot"></span> Access: <span id="accessStatus">Web Mode</span></div>
+      <div class="pill"><span class="dot green"></span> Battery: <span id="batteryLevel">--%</span></div>
+      <div class="pill"><span class="dot green"></span> Net: <span id="networkStatus">Online</span></div>
+      <div class="pill">App: <span id="activeApp" style="color:var(--cyan)">Unknown</span></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a id="rhMobileInstallApkBtn" href="https://github.com/coderRF/RH-LifeOS-Android/releases/download/v4.0/app-debug.apk" download="RH-LifeOS.apk" class="back-btn" style="background:rgba(61,240,182,0.12); border-color:var(--green); color:var(--green);">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install App
+      </a>
+      <a href="index.html" class="back-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </a>
+    </div>
+  </header>
+  <script>
+    if (typeof window.RHAndroidBridge !== 'undefined') {
+      const btn = document.getElementById('rhMobileInstallApkBtn');
+      if (btn) btn.style.display = 'none';
+    }
+  </script>
+
+  <main class="main-container">
+    
+    <!-- 2. JARVIS-STYLE VOICE & NEURAL ORB -->
+    <div class="panel jarvis-panel">
+      <div class="orb-container" id="voiceOrb">
+        <div class="orb-ring ring-1"></div>
+        <div class="orb-ring ring-2"></div>
+        <div class="orb-ring ring-3"></div>
+        <div class="orb-core">
+          <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+        </div>
+      </div>
+      <div class="voice-text" id="voiceText">Tap Orb or Type Command...</div>
+      
+      <!-- Voice Controls -->
+      <div class="voice-controls">
+        <select id="voiceGender">
+          <option value="female">Female Voice</option>
+          <option value="male">Male Voice</option>
+        </select>
+        <select id="voiceLang">
+          <option value="bn-BD">Bengali</option>
+          <option value="en-US">English</option>
+        </select>
+      </div>
+
+      <div class="text-input-wrap">
+        <input type="text" id="cmdInput" placeholder="Ask anything, search, or chat..." autocomplete="off">
+        <button id="sendBtn">Run</button>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="quick-actions" id="quickActions">
+        <button class="quick-btn" data-action="open whatsapp">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.76.46 3.42 1.28 4.86L2 22l5.14-1.28C8.58 21.54 10.24 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg> WhatsApp
+        </button>
+        <button class="quick-btn" data-action="open youtube">
+          <svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6zm11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09 0 .6-.03 1.29-.1 2.09-.06.8-.15 1.43-.28 1.9-.13.47-.36.85-.71 1.14-.35.29-.79.47-1.32.54-.53.07-1.35.1-2.47.1H6.94c-1.12 0-1.94-.03-2.47-.1-.53-.07-.97-.25-1.32-.54-.35-.29-.58-.67-.71-1.14-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09 0-.6.03-1.29.1-2.09.06-.8.15-1.43.28-1.9.13-.47.36-.85.71-1.14.35-.29.79-.47 1.32-.54.53-.07 1.35-.1 2.47-.1h10.12c1.12 0 1.94.03 2.47.1.53.07.97.25 1.32.54.35.29.58.67.71 1.14z"/></svg> YouTube
+        </button>
+        <button class="quick-btn" data-action="search google weather">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg> Weather
+        </button>
+      </div>
+
+      <!-- System Resource Monitor -->
+      <div class="resource-monitor" id="resourceMonitor">
+        <div class="resource-item">CPU <div class="bar"><div class="fill" id="cpuFill" style="width:25%"></div></div> <span id="cpuValue">25%</span></div>
+        <div class="resource-item">MEM <div class="bar"><div class="fill" id="memFill" style="width:62%"></div></div> <span id="memValue">62%</span></div>
+        <div class="resource-item">NET <div class="bar"><div class="fill" id="netFill" style="width:88%"></div></div> <span id="netValue">88%</span></div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="activity-log" id="activityLog">
+        <div class="activity-item"><span class="time">[--:--]</span><span class="msg">System ready</span></div>
+      </div>
+    </div>
+
+    <!-- 3. LIVE EXECUTION PIPELINE & TERMINAL LOG -->
+    <div class="panel terminal-panel">
+      <div class="panel-header">
+        <span>Live Execution Pipeline</span>
+        <span class="dot green" style="animation: pulse 1s infinite"></span>
+      </div>
+      <div class="terminal-body" id="terminalLog">
+        <div class="terminal-line"><span class="time">[Boot]</span> <span class="action">Initializing RH Neural Assistant...</span></div>
+        <div class="terminal-line"><span class="time">[Boot]</span> <span class="success">System Ready. How can I help you?</span></div>
+      </div>
+    </div>
+
+    <!-- 4. LIVE SCREEN / UI STATE PREVIEW -->
+    <div class="panel preview-panel">
+      <div class="panel-header">
+        <span>Live UI State Preview</span>
+        <span id="previewTime" style="color:var(--text-dim);">00:00</span>
+      </div>
+      <div class="phone-frame">
+        <div class="phone-mockup">
+          <div class="notch"></div>
+          <div class="screen-content" id="phoneScreen">
+            <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+            <h3>Home Screen</h3>
+            <p>Waiting for command...</p>
+          </div>
+          <div class="screen-status" id="screenStatus">Assistant Ready</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // 5. TWO-WAY ANDROID BRIDGE ARCHITECTURE
+    // ==========================================
+    
+    const isAndroidBridgeAvailable = typeof window.RHAndroidBridge !== 'undefined';
+    const bridgeStatusEl = document.getElementById('bridgeStatus');
+    const bridgeDotEl = document.getElementById('bridgeDot');
+    const accessStatusEl = document.getElementById('accessStatus');
+    const accessDotEl = document.getElementById('accessDot');
+    const activeAppEl = document.getElementById('activeApp');
+    const terminalLog = document.getElementById('terminalLog');
+    const phoneScreen = document.getElementById('phoneScreen');
+    const screenStatus = document.getElementById('screenStatus');
+
+    if (isAndroidBridgeAvailable) {
+      bridgeStatusEl.textContent = 'Connected';
+      bridgeDotEl.className = 'dot green';
+      accessStatusEl.textContent = 'Active';
+      accessDotEl.className = 'dot green';
+      screenStatus.textContent = 'Native Bridge Connected';
+    }
+
+    async function sendCommandToBridge(intent, params = {}) {
+      const payload = { intent, ...params, timestamp: Date.now() };
+      logTerminal('Intent', intent, 'intent');
+      
+      if (isAndroidBridgeAvailable && typeof window.RHAndroidBridge.executeAction === 'function') {
+        logTerminal('Bridge', 'Sending JSON to Android...', 'action');
+        try {
+          const result = window.RHAndroidBridge.executeAction(JSON.stringify(payload));
+          logTerminal('Bridge', 'Response: ' + result, 'success');
+        } catch (e) {
+          logTerminal('Bridge', 'Error: ' + e.message, 'error');
+        }
+      } else {
+        await simulateWebFallback(intent, params);
+      }
+    }
+
+    window.updateLiveMonitor = function(statusJson) {
+      try {
+        const data = typeof statusJson === 'string' ? JSON.parse(statusJson) : statusJson;
+        if (data.battery !== undefined) document.getElementById('batteryLevel').textContent = data.battery + '%';
+        if (data.network) document.getElementById('networkStatus').textContent = data.network;
+        if (data.activeApp) {
+          activeAppEl.textContent = data.activeApp;
+          screenStatus.textContent = 'Active: ' + data.activeApp;
+        }
+        if (data.screenState) {
+           phoneScreen.innerHTML = `
+            <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+            <h3>${data.activeApp || 'Android App'}</h3>
+            <p>${data.screenState}</p>
+          `;
+        }
+        if (data.log) logTerminal('Native', data.log, 'action');
+      } catch (e) { console.error("Failed to parse Live Monitor Data", e); }
+    };
+
+    // ==========================================
+    // TERMINAL LOGGER + ACTIVITY LOG
+    // ==========================================
+    function logTerminal(tag, message, type = '') {
+      const time = new Date().toLocaleTimeString([], { hour12: false });
+      const div = document.createElement('div');
+      div.className = 'terminal-line';
+      div.innerHTML = `<span class="time">[${time}]</span> <span class="${type}">${tag}:</span> ${message}`;
+      terminalLog.appendChild(div);
+      terminalLog.scrollTop = terminalLog.scrollHeight;
+      
+      // Also add to activity log (max 5 items)
+      const activityLog = document.getElementById('activityLog');
+      const activityDiv = document.createElement('div');
+      activityDiv.className = 'activity-item';
+      activityDiv.innerHTML = `<span class="time">[${time}]</span><span class="msg">${tag}: ${message}</span>`;
+      activityLog.appendChild(activityDiv);
+      while (activityLog.children.length > 5) activityLog.removeChild(activityLog.firstChild);
+      activityLog.scrollTop = activityLog.scrollHeight;
+    }
+
+    // ==========================================
+    // WEB FALLBACK & DEEP LINKS (UPDATED: search opens new tab)
+    // ==========================================
+    async function simulateWebFallback(intent, params) {
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      
+      if (intent === 'WHATSAPP_CALL') {
+        logTerminal('Pipeline', 'Launching WhatsApp...', 'action');
+        await wait(600);
+        logTerminal('Pipeline', 'Searching Contact: ' + (params.contact || 'Unknown'), 'action');
+        await wait(800);
+        logTerminal('Pipeline', 'Initiating Voice Call...', 'success');
+        
+        phoneScreen.innerHTML = `
+          <div style="background:#25D366; width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:15px;">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.76.46 3.42 1.28 4.86L2 22l5.14-1.28C8.58 21.54 10.24 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.54 0-3-.44-4.22-1.22l-.3-.18-3.12.78.78-3.12-.18-.3C4.44 15 4 13.54 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/></svg>
+          </div>
+          <h3>Calling ${params.contact || 'Contact'}</h3>
+          <p>WhatsApp Deep Link Simulation</p>
+        `;
+        screenStatus.textContent = 'WhatsApp Active';
+        activeAppEl.textContent = 'WhatsApp';
+        
+        setTimeout(() => { window.location.href = `whatsapp://send?phone=${params.phone || ''}&text=Calling...`; }, 1000);
+      } 
+      else if (intent === 'OPEN_APP') {
+        const appName = params.appName || 'App';
+        logTerminal('Pipeline', `Opening ${appName}...`, 'action');
+        await wait(800);
+        
+        phoneScreen.innerHTML = `
+          <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+          <h3>${appName}</h3>
+          <p>App Launched successfully</p>
+        `;
+        screenStatus.textContent = appName + ' Active';
+        activeAppEl.textContent = appName;
+        logTerminal('Pipeline', 'Action Completed', 'success');
+
+        if (appName.toLowerCase().includes('facebook')) window.location.href = 'fb://';
+        else if (appName.toLowerCase().includes('youtube')) window.location.href = 'vnd.youtube://';
+      }
+      else if (intent === 'YOUTUBE_SEARCH') {
+        logTerminal('Pipeline', 'Opening YouTube in new tab...', 'action');
+        await wait(400);
+        logTerminal('Pipeline', 'Searching: ' + params.query, 'action');
+        await wait(400);
+        // NEW: opens in new tab
+        window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(params.query)}`, '_blank', 'noopener,noreferrer');
+        logTerminal('Pipeline', 'YouTube search opened in new tab', 'success');
+        phoneScreen.innerHTML = `
+          <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+          <h3>YouTube</h3>
+          <p>Search: ${params.query}</p>
+        `;
+        screenStatus.textContent = 'YouTube Active';
+        activeAppEl.textContent = 'YouTube';
+      }
+      else if (intent === 'WEB_SEARCH') {
+        logTerminal('Pipeline', 'Searching Google in new tab...', 'action');
+        await wait(400);
+        // NEW: opens in new tab
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(params.query)}`, '_blank', 'noopener,noreferrer');
+        logTerminal('Pipeline', 'Google search opened in new tab', 'success');
+        phoneScreen.innerHTML = `
+          <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+          <h3>Google</h3>
+          <p>Search: ${params.query}</p>
+        `;
+        screenStatus.textContent = 'Google Active';
+        activeAppEl.textContent = 'Chrome';
+      }
+    }
+
+    // ==========================================
+    // VOICE & TTS CONTROL (Gender Selection)
+    // ==========================================
+    const voiceOrb = document.getElementById('voiceOrb');
+    const voiceText = document.getElementById('voiceText');
+    const cmdInput = document.getElementById('cmdInput');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    const voiceGenderSelect = document.getElementById('voiceGender');
+    const voiceLangSelect = document.getElementById('voiceLang');
+    
+    let recognition = null;
+    let isListening = false;
+    let availableVoices = [];
+
+    // Load voices for TTS
+    function populateVoices() {
+      availableVoices = window.speechSynthesis.getVoices();
+    }
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+    populateVoices();
+
+    function speakText(text, forceLang = null) {
+      if (!('speechSynthesis' in window)) return;
+      
+      // Stop any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      const gender = voiceGenderSelect.value; // 'male' or 'female'
+      const lang = forceLang || voiceLangSelect.value;
+
+      utterance.lang = lang;
+      utterance.rate = 1.0;
+      
+      // Try to find a matching voice for the selected gender
+      let selectedVoice = availableVoices.find(v => 
+        v.lang.includes(lang.split('-')[0]) && 
+        v.name.toLowerCase().includes(gender)
+      );
+
+      // Fallback: find any voice matching the language
+      if (!selectedVoice) {
+        selectedVoice = availableVoices.find(v => v.lang.includes(lang.split('-')[0]));
+      }
+
+      if (selectedVoice) utterance.voice = selectedVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Initialize Web Speech API
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceOrb.classList.add('listening');
+        voiceText.textContent = 'Listening...';
+        voiceText.style.color = 'var(--red)';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        voiceText.textContent = `"${transcript}"`;
+        voiceText.style.color = 'var(--cyan)';
+        processNaturalLanguage(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        voiceText.textContent = 'Error: ' + event.error;
+        stopListening();
+      };
+
+      recognition.onend = () => {
+        stopListening();
+      };
+    } else {
+      voiceText.textContent = 'Voice API not supported in this browser.';
+    }
+
+    function stopListening() {
+      isListening = false;
+      voiceOrb.classList.remove('listening');
+      if (voiceText.textContent === 'Listening...') voiceText.textContent = 'Tap Orb or Type Command...';
+      voiceText.style.color = 'var(--cyan)';
+    }
+
+    voiceOrb.addEventListener('click', () => {
+      if (!recognition) {
+        logTerminal('Voice', 'WebView mic unavailable, use text input below.', 'error');
+        cmdInput.focus();
+        return;
+      }
+      try {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          recognition.lang = voiceLangSelect.value;
+          recognition.start();
+        }
+      } catch (e) {
+        logTerminal('Voice', 'Mic busy or blocked: ' + e.message, 'error');
+        cmdInput.focus();
+      }
+    });
+
+    // Text Input
+    sendBtn.addEventListener('click', () => {
+      const val = cmdInput.value.trim();
+      if (val) {
+        processNaturalLanguage(val);
+        cmdInput.value = '';
+      }
+    });
+    cmdInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    // Quick Action Buttons
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const action = e.currentTarget.dataset.action;
+        if (action) {
+          processNaturalLanguage(action);
+        }
+      });
+    });
+
+    // ==========================================
+    // AI MULTI-STEP ACCESSIBILITY PLANNER & EXECUTOR
+    // ==========================================
+    const WORKER_API_URL = ['https://rhlifeosagent', '.rafiqulh851', '.workers', '.dev/api/mobile-agent'].join('');
+
+    // Accessibility পারমিশন চেক (APK-এর ভেতরে চললে)
+    function refreshAccessibilityBadge() {
+      if (isAndroidBridgeAvailable && typeof window.RHAndroidBridge.isAccessibilityEnabled === 'function') {
+        const enabled = window.RHAndroidBridge.isAccessibilityEnabled();
+        accessStatusEl.textContent = enabled ? 'Accessibility ON' : 'Tap to Enable Access';
+        accessDotEl.className = enabled ? 'dot green' : 'dot yellow';
+        const pillEl = accessStatusEl.closest('.pill');
+        if (pillEl) {
+          pillEl.style.cursor = 'pointer';
+          pillEl.onclick = () => {
+            if (typeof window.RHAndroidBridge.openAccessibilitySettings === 'function') {
+              window.RHAndroidBridge.openAccessibilitySettings();
+            }
+          };
+        }
+      }
+    }
+    refreshAccessibilityBadge();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAccessibilityBadge(); });
+
+    // অফলাইন লোকাল কমান্ড পার্সার (Worker ব্যস্ত বা অফলাইন থাকলে ব্যাকআপ হিসেবে কাজ করবে)
+    function buildLocalFallbackPlan(text) {
+      const lower = text.toLowerCase();
+      if (lower.match(/(open|খোল|চালু|ওপেন|যাও)/i)) {
+        const appName = text.replace(/(open|খোল|চালু|ওপেন|যাও|app|অ্যাপ)/gi, '').trim() || 'WhatsApp';
+        return {
+          reply: `${appName} ওপেন করা হচ্ছে...`,
+          intent: 'OPEN_APP',
+          target_app: appName,
+          steps: [{ step: 1, action: 'OPEN_APP', app: appName, detail: `Launching ${appName}...` }],
+          fallback_url: ''
+        };
+      }
+if (lower.match(/(youtube|ইউটিউব)/i)) {
+  const q = text.replace(/(youtube|ইউটিউব|search|সার্চ|খোঁজ)/gi, '').trim() || text;
+  return {
+    reply: `YouTube-এ ${q} খোঁজা হচ্ছে...`,
+    intent: 'YOUTUBE_SEARCH',
+    target_app: 'YouTube',
+    steps: [{ step: 1, action: 'OPEN_APP', app: 'YouTube', detail: 'Opening YouTube...' }],
+    fallback_url: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` // ✅ ঠিক করা হয়েছে
+  };
+}
+if (lower.match(/(search|সার্চ|খোঁজ|google|গুগল|weather)/i)) {
+  const q = text.replace(/(search|সার্চ|খোঁজ|google|গুগল)/gi, '').trim() || text;
+  return {
+    reply: `Google-এ ${q} সার্চ করা হচ্ছে...`,
+    intent: 'WEB_SEARCH',
+    target_app: 'Chrome',
+    steps: [],
+    fallback_url: `https://www.google.com/search?q=${encodeURIComponent(q)}` // ✅ ঠিক করা হয়েছে
+  };
+}
+      if (lower.match(/(scroll|স্ক্রল)/i)) {
+        const isUp = lower.match(/(up|উপরে)/i);
+        return {
+          reply: isUp ? 'উপরে স্ক্রল করা হচ্ছে...' : 'নিচে স্ক্রল করা হচ্ছে...',
+          intent: 'SYSTEM_CONTROL',
+          target_app: 'Screen',
+          steps: [{ step: 1, action: isUp ? 'SCROLL_UP' : 'SCROLL_DOWN', detail: 'Scrolling screen...' }],
+          fallback_url: ''
+        };
+      }
+      if (lower.match(/(back|পিছনে|ব্যাক)/i)) {
+        return {
+          reply: 'পিছনে যাওয়া হচ্ছে...',
+          intent: 'SYSTEM_CONTROL',
+          target_app: 'System',
+          steps: [{ step: 1, action: 'GLOBAL_BACK', detail: 'Pressing back...' }],
+          fallback_url: ''
+        };
+      }
+      return {
+        reply: 'আসসালামু আলাইকুম! আমি প্রস্তুত। আপনি WhatsApp, YouTube, Facebook ওপেন করতে বা সার্চ করতে পারেন।',
+        intent: 'CHAT',
+        target_app: '',
+        steps: [],
+        fallback_url: ''
+      };
+    }
+
+    async function processNaturalLanguage(text) {
+      logTerminal('Command', `"${text}"`, 'action');
+      voiceText.textContent = 'Processing...';
+
+      let plan = null;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(WORKER_API_URL, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            command: text,
+            lang: voiceLangSelect.value,
+            apiKey: localStorage.getItem('rh_cc_client_api_key') || localStorage.getItem('rh_api_key') || ''
+          })
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.intent && !data.error) plan = data;
+        }
+      } catch (e) {
+        logTerminal('Fallback', 'Using local neural engine...', 'action');
+      }
+
+      if (!plan) {
+        plan = buildLocalFallbackPlan(text);
+      }
+
+      logTerminal('Intent', `${plan.intent}${plan.target_app ? ' -> ' + plan.target_app : ''}`, 'intent');
+      voiceText.textContent = `"${text}"`;
+
+      if (plan.reply) {
+        logTerminal('AI Reply', plan.reply, 'success');
+        speakText(plan.reply);
+      }
+
+      const steps = Array.isArray(plan.steps) ? plan.steps : [];
+      if (steps.length > 0) {
+        phoneScreen.innerHTML = `
+          <img src="https://i.ibb.co/fsxc9ny/playstore.png" alt="App">
+          <h3>${plan.target_app || plan.intent}</h3>
+          <p>Executing ${steps.length} Step(s)...</p>
+        `;
+        screenStatus.textContent = 'Executing Automation...';
+
+        for (const st of steps) {
+          logTerminal(`Step ${st.step}`, `${st.action}: ${st.detail || ''}`, 'action');
+
+          if (isAndroidBridgeAvailable) {
+            if (typeof window.RHAndroidBridge.executeStep === 'function') {
+              const ok = window.RHAndroidBridge.executeStep(JSON.stringify(st));
+              if (!ok && st.action === 'OPEN_APP' && typeof window.RHAndroidBridge.openApp === 'function') {
+                window.RHAndroidBridge.openApp(st.package || st.app || plan.target_app || '');
+              }
+            } else if (st.action === 'OPEN_SETTINGS' && typeof window.RHAndroidBridge.openAccessibilitySettings === 'function') {
+              window.RHAndroidBridge.openAccessibilitySettings();
+            } else if (st.action === 'GLOBAL_BACK' && typeof window.RHAndroidBridge.performGlobalBack === 'function') {
+              window.RHAndroidBridge.performGlobalBack();
+            } else if (st.action === 'CLICK_XY' && typeof window.RHAndroidBridge.performClickAt === 'function') {
+              window.RHAndroidBridge.performClickAt(Number(st.x || 540), Number(st.y || 1200));
+            }
+          }
+
+          await new Promise(r => setTimeout(r, 650));
+        }
+
+        logTerminal('Pipeline', 'All steps completed!', 'success');
+        screenStatus.textContent = 'Task Completed';
+      }
+
+      if (plan.fallback_url && (!isAndroidBridgeAvailable || steps.length === 0)) {
+        logTerminal('Browser', 'Opening: ' + plan.fallback_url, 'action');
+        if (isAndroidBridgeAvailable) {
+          window.location.href = plan.fallback_url;
+        } else {
+          window.open(plan.fallback_url, '_blank', 'noopener,noreferrer');
+        }
+      }
+    }
+
+    // ==========================================
+    // LIVE HARDWARE TELEMETRY
+    // ==========================================
+    if (navigator.getBattery) {
+      navigator.getBattery().then(battery => {
+        const updateBattery = () => { document.getElementById('batteryLevel').textContent = Math.round(battery.level * 100) + '%'; };
+        updateBattery();
+        battery.addEventListener('levelchange', updateBattery);
+      });
+    }
+
+    window.addEventListener('online', () => document.getElementById('networkStatus').textContent = 'Online');
+    window.addEventListener('offline', () => document.getElementById('networkStatus').textContent = 'Offline');
+
+    setInterval(() => {
+      document.getElementById('previewTime').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }, 1000);
+
+    if (!isAndroidBridgeAvailable) {
+      setInterval(() => {
+        const apps = ['Home Screen', 'WhatsApp', 'YouTube', 'Chrome'];
+        const randomApp = apps[Math.floor(Math.random() * apps.length)];
+        if (activeAppEl.textContent === 'Unknown' || Math.random() > 0.8) {
+           activeAppEl.textContent = randomApp;
+           screenStatus.textContent = 'Active: ' + randomApp;
+        }
+      }, 5000);
+    }
+
+    // ==========================================
+    // RESOURCE MONITOR ANIMATION (simulated)
+    // ==========================================
+    function updateResourceBars() {
+      // Simulate realistic fluctuations
+      const cpu = Math.floor(20 + Math.random() * 40);
+      const mem = Math.floor(50 + Math.random() * 30);
+      const net = Math.floor(70 + Math.random() * 25);
+      
+      document.getElementById('cpuFill').style.width = cpu + '%';
+      document.getElementById('cpuValue').textContent = cpu + '%';
+      document.getElementById('memFill').style.width = mem + '%';
+      document.getElementById('memValue').textContent = mem + '%';
+      document.getElementById('netFill').style.width = net + '%';
+      document.getElementById('netValue').textContent = net + '%';
+    }
+    setInterval(updateResourceBars, 3000);
+    updateResourceBars();
+
+    // Back বাটন APK-এর ভেতরে স্মার্টভাবে কাজ করানো
+document.querySelectorAll('a[href="index.html"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    // যদি অ্যাপের ভেতরে থাকে এবং আগের পেজে যাওয়ার হিস্ট্রি থাকে, তবে অ্যাপের ভেতরেই ব্যাক করবে
+    if (window.history.length > 1) {
+      e.preventDefault();
+      window.history.back();
+    } else {
+      // যদি হিস্ট্রি না থাকে (যেমন সরাসরি এই পেজে আসা), তবে মেইন ওয়েবসাইটে যাবে
+      e.preventDefault();
+      window.location.href = 'https://rh-lifeoshermes-gent.vercel.app/';
+    }
+  });
+});
+
+    // ==========================================
+    // INITIAL ACTIVITY LOG ENTRY
+    // ==========================================
+    logTerminal('System', 'RH Neural Assistant ready. Assalamu Alaikum!', 'success');
+  </script>
+
+</body>
+</html>

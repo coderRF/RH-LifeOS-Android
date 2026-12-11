@@ -1,0 +1,14 @@
+image: mingc/android-build-box:latest
+
+stages:
+  - build
+
+build_apk:
+  stage: build
+  script:
+    - gradle assembleDebug
+  artifacts:
+    name: "RH LifeOS-debug-apk"
+    paths:
+      - app/build/outputs/apk/debug/app-debug.apk
+    expire_in: 7 days

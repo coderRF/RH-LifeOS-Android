@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RH LifeOS</string>
+    <string name="accessibility_desc">Allows RH LifeOS WebView AI Agent to assist with screen navigation and gestures.</string>
+</resources>
